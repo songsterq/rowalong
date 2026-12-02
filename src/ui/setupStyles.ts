@@ -173,9 +173,20 @@ export const SETUP_CSS = `
   /* save row */
   .setup .save-row { display: flex; gap: 10px; margin-top: 16px; padding-top: 16px;
     border-top: 1px solid var(--border-2); }
-  .setup .setup-name { flex: 1; font: inherit; font-size: 13.5px; color: var(--text);
+  .setup .setup-name { flex: 1; min-width: 180px; font: inherit; font-size: 13.5px; color: var(--text);
     background: var(--inset); border: 1px solid var(--border-2); border-radius: 11px; padding: 11px 13px; }
   .setup .setup-name::placeholder { color: var(--mute); }
+
+  /* share link: copy + import */
+  .setup .save-row, .setup .share-row { flex-wrap: wrap; }
+  .setup .share-row { display: flex; gap: 10px; margin-top: 10px; }
+  .setup .setup-share-input { flex: 1; min-width: 180px; font: inherit; font-size: 13.5px; color: var(--text);
+    background: var(--inset); border: 1px solid var(--border-2); border-radius: 11px; padding: 11px 13px; }
+  .setup .setup-share-input::placeholder { color: var(--mute); }
+  .setup .setup-share-status { margin: 8px 2px 0; font-size: 12.5px; min-height: 1em; color: var(--dim); }
+  .setup .setup-share-status:empty { display: none; }
+  .setup .setup-share-status[data-state="ok"] { color: oklch(0.78 0.14 150); }
+  .setup .setup-share-status[data-state="error"] { color: #ff6b6b; }
 
   /* ---------- templates ---------- */
   .setup .setup-tpl-list { display: flex; flex-direction: column; gap: 8px; }

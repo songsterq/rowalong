@@ -7,6 +7,7 @@ import { renderEditor, readEditor } from './segmentEditor';
 import { formatClock, timelineGradient } from './format';
 import { SETUP_CSS } from './setupStyles';
 import { renderHistory } from './historyPanel';
+import { buildShareUrl, parseShareUrl, ShareLinkError } from '../core/share';
 
 const titleCase = (s: string) => s[0].toUpperCase() + s.slice(1);
 const INTENSITY_ORDER: Intensity[] = ['easy', 'medium', 'hard', 'allout'];
@@ -47,6 +48,8 @@ const ICON = {
   generate: '<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7M21 4v4h-4"/></svg>',
   save: '<svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2zM7 3v5h8M7 21v-7h10v7"/></svg>',
   play: '<svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>',
+  link: '<svg viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L12 5.6M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg>',
+  import: '<svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>',
   stop: '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
 };
 
@@ -56,6 +59,16 @@ function injectStyles(doc: Document): void {
   style.id = 'wh-setup-css';
   style.textContent = SETUP_CSS;
   doc.head.appendChild(style);
+}
+
+/**
+ * Write text to the clipboard. Under Electron, go through the main process
+ * (Electron's clipboard module) so it works in the packaged file:// build too.
+ */
+function copyText(text: string): Promise<void> {
+  if (window.electronAPI?.copyText) return window.electronAPI.copyText(text);
+  if (!navigator.clipboard?.writeText) return Promise.reject(new Error('no clipboard'));
+  return navigator.clipboard.writeText(text);
 }
 
 export function mountSetup(container: HTMLElement, opts: SetupOpts): MountedSetup {
@@ -134,7 +147,15 @@ export function mountSetup(container: HTMLElement, opts: SetupOpts): MountedSetu
             <div class="save-row">
               <input class="setup-name" type="text" placeholder="Name this session to save it as a template" />
               <button class="btn setup-save">${ICON.save} Save</button>
+              <button class="btn setup-share-copy" type="button">${ICON.link} Copy share link</button>
             </div>
+
+            <div class="share-row">
+              <input class="setup-share-input" type="url" placeholder="Paste a share link to import a workout"
+                aria-label="Share link to import" spellcheck="false" autocomplete="off" />
+              <button class="btn setup-share-import" type="button">${ICON.import} Import from link</button>
+            </div>
+            <p class="setup-share-status" role="status" aria-live="polite"></p>
           </section>
         </div>
 
@@ -207,6 +228,8 @@ export function mountSetup(container: HTMLElement, opts: SetupOpts): MountedSetu
   const summaryTotal = container.querySelector('.setup-summary-total') as HTMLElement;
   const summarySub = container.querySelector('.setup-summary-sub') as HTMLElement;
   const historyEl = container.querySelector('.setup-history') as HTMLElement;
+  const shareInput = container.querySelector('.setup-share-input') as HTMLInputElement;
+  const shareStatus = container.querySelector('.setup-share-status') as HTMLElement;
   // Provenance label for the workout currently in the editor: where it came from,
   // not what it now contains, so it survives manual block edits.
   let programName = '';
@@ -305,6 +328,51 @@ export function mountSetup(container: HTMLElement, opts: SetupOpts): MountedSetu
     opts.storage.saveTemplate(tpl);
     nameEl.value = '';
     renderTemplates();
+  });
+
+  // Share links: copy whatever is in the editor; import a pasted link into the
+  // editor only (saving it as a template is left to the user).
+  const setShareStatus = (state: 'ok' | 'error' | '', text: string) => {
+    shareStatus.dataset.state = state;
+    shareStatus.textContent = text;
+  };
+
+  container.querySelector('.setup-share-copy')!.addEventListener('click', async () => {
+    let url: string;
+    try {
+      url = buildShareUrl({ name: nameEl.value.trim() || programName, segments: readEditor(editor) });
+    } catch (e) {
+      const msg = e instanceof ShareLinkError ? e.message : 'This workout cannot be shared.';
+      setShareStatus('error', `Couldn't make a link: ${msg}`);
+      return;
+    }
+    try {
+      await copyText(url);
+      setShareStatus('ok', 'Copied share link to the clipboard.');
+    } catch {
+      setShareStatus('error', "Couldn't copy to the clipboard.");
+    }
+  });
+
+  const doImport = () => {
+    if (shareInput.value.trim() === '') {
+      setShareStatus('error', 'Paste a share link first.');
+      return;
+    }
+    const result = parseShareUrl(shareInput.value);
+    if (!result.ok) {
+      setShareStatus('error', result.error.message);
+      return;
+    }
+    const { name, segments } = result.workout;
+    renderWorkout(segments, name);
+    nameEl.value = name;
+    shareInput.value = '';
+    setShareStatus('ok', `Imported "${name}".`);
+  };
+  container.querySelector('.setup-share-import')!.addEventListener('click', doImport);
+  shareInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') doImport();
   });
 
   container.querySelector('.setup-density')!.addEventListener('change', (e) => {

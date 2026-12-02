@@ -19,6 +19,8 @@ export interface ElectronAPI {
   moveOverlayBy(dx: number, dy: number): void;
   /** Overlay window → main: resize the overlay window's content height (px) so the window hugs the card. */
   setOverlayHeight(height: number): void;
+  /** Setup window → main: write text to the system clipboard (works in the packaged file:// build). */
+  copyText(text: string): Promise<void>;
   /** Overlay window: receive the session payload from main once after load. */
   onSessionPayload(cb: (payload: SessionPayload) => void): void;
   /** Setup window: notified when the overlay window closes (session ended). */

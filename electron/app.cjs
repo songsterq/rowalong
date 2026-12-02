@@ -8,7 +8,7 @@
 //   setAlwaysOnTop(true, 'screen-saver')
 //   setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true, skipTransformProcessType: true })
 
-const { app, BrowserWindow, ipcMain, screen, nativeTheme } = require('electron');
+const { app, BrowserWindow, ipcMain, screen, nativeTheme, clipboard } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { pickStartBounds } = require('./windowBounds.cjs');
@@ -156,6 +156,12 @@ function openOverlay(payload) {
 
 ipcMain.on('start-session', (_event, payload) => {
   openOverlay(payload);
+});
+
+// Setup window → main: copy a share link. Electron's clipboard module works the
+// same in dev (http://localhost) and the packaged file:// build.
+ipcMain.handle('copy-text', (_event, text) => {
+  clipboard.writeText(String(text));
 });
 
 ipcMain.on('stop-session', () => {

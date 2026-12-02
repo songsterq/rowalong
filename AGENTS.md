@@ -62,7 +62,13 @@ unit-tested; browser-API / Electron wrappers are thin and verified manually.
 - `src/ui/` — DOM:
   - `overlayView.ts` — the floating widget; **injects its own CSS** so it works in
     any host document; pill/coach density toggle; click-to-pause; controls.
-  - `segmentEditor.ts`, `setupView.ts` — the setup page.
+  - `segmentEditor.ts`, `setupView.ts` — the setup page. `setupView` also has
+    **Copy share link** (`buildShareUrl` of the editor's blocks + the name input,
+    else the provenance name) and **Import from link** (`parseShareUrl` → loads the
+    editor and fills the name input; never saves a template; errors show inline in
+    `.setup-share-status` and change nothing). Copy goes through
+    `window.electronAPI.copyText` (main-process `clipboard.writeText`, so it works
+    in the packaged file:// build) when present, else `navigator.clipboard`.
   - `historyPanel.ts` — `renderHistory`: streak/week/total stat tiles, the
     13-week heatmap, and the last-3-sessions list with `onPick` to reload one.
 - `src/shell/` — `overlayHost.ts` (`OverlayHost` interface + `isPipSupported`),
@@ -71,8 +77,9 @@ unit-tested; browser-API / Electron wrappers are thin and verified manually.
   Electron; else open a PiP overlay (or an in-page fallback for non-Chrome).
 - `src/overlay-entry.ts` + `overlay.html` — the **Electron overlay window**; it
   owns the running session (engine + tones + overlay + tick loop).
-- `electron/` — `app.cjs` (main process: setup + overlay windows), `preload.cjs`
-  (`window.electronAPI` bridge, typed in `src/electron.d.ts`), `main.cjs` (spike).
+- `electron/` — `app.cjs` (main process: setup + overlay windows, plus the
+  `copy-text` invoke handler), `preload.cjs` (`window.electronAPI` bridge, typed
+  in `src/electron.d.ts`), `main.cjs` (spike).
 
 **Two host paths:**
 - **Browser** → Document PiP. Floats over *browser* video only.
