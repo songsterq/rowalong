@@ -12,6 +12,15 @@
   <meta property="og:image" content="icon.png" />
   <meta name="theme-color" content="#121214" />
 
+  <!-- Theme: apply the saved choice before first paint so there's no flash.
+       No saved choice = follow the OS (prefers-color-scheme, handled in CSS). -->
+  <script>
+    try {
+      const t = localStorage.getItem('rowalong-theme');
+      if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+
   <link rel="icon" type="image/png" href="icon.png" />
   <link rel="apple-touch-icon" href="icon.png" />
 
@@ -37,8 +46,14 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9c2.3-2.5 4.6-2.5 6.9 0s4.6 2.5 6.9 0 4.6-2.5 6.2 0M2 15c2.3-2.5 4.6-2.5 6.9 0s4.6 2.5 6.9 0 4.6-2.5 6.2 0"/></svg>
         RowAlong
       </a>
-      <!-- DOWNLOAD-URL -->
-      <a class="header-cta" href="https://rowalongcdn.endlessrainstudio.com/release/RowAlong-1.0.2-arm64.dmg">Download</a>
+      <div class="header-actions">
+        <button class="theme-toggle" type="button" aria-label="Switch to light theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+        <!-- DOWNLOAD-URL -->
+        <a class="header-cta" href="https://rowalongcdn.endlessrainstudio.com/release/RowAlong-1.0.2-arm64.dmg">Download</a>
+      </div>
     </div>
   </header>
 
@@ -208,6 +223,28 @@
     const onScroll = () => header.setAttribute('data-scrolled', String(window.scrollY > 8));
     onScroll();
     addEventListener('scroll', onScroll, { passive: true });
+
+    // Light / dark switcher. The effective theme is the explicit choice if one
+    // was saved, else the OS preference; clicking flips it and saves the choice.
+    const root = document.documentElement;
+    const toggle = document.querySelector('.theme-toggle');
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    const osDark = matchMedia('(prefers-color-scheme: dark)');
+    const current = () => root.dataset.theme || (osDark.matches ? 'dark' : 'light');
+    const sync = () => {
+      const t = current();
+      const next = t === 'dark' ? 'light' : 'dark';
+      toggle.setAttribute('aria-label', 'Switch to ' + next + ' theme');
+      toggle.title = 'Switch to ' + next + ' theme';
+      themeMeta.content = t === 'dark' ? '#121214' : '#f7f7f9';
+    };
+    toggle.addEventListener('click', () => {
+      root.dataset.theme = current() === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('rowalong-theme', root.dataset.theme); } catch (e) {}
+      sync();
+    });
+    osDark.addEventListener('change', sync);
+    sync();
   </script>
 </body>
 </html>
