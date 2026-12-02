@@ -50,6 +50,15 @@ unit-tested; browser-API / Electron wrappers are thin and verified manually.
     weekly / all-time stats over `SessionRecord[]`.
   - `sessionRecorder.ts` — `createRecorder(storage, ctx)`: write-once
     `finish(elapsedSec, completed)` that turns a run into a `SessionRecord`.
+  - `share.ts` — share-link codec. `buildShareUrl({name, segments})` →
+    `SHARE_BASE_URL#<payload>`, the payload being base64url compact JSON
+    `{"v":1,"n":name,"s":[[intensity,sec,label?],…]}` (ids dropped, labels
+    kept). `parseShareUrl(url)` / `parseShareHash(hash)` / `decodeWorkout(payload)`
+    never throw: they return `{ok:true, workout}` (fresh `makeId()` ids) or
+    `{ok:false, error: ShareLinkError}` with a stable `error.code` and a
+    user-facing `message`. Limits are in `SHARE_LIMITS`. `encodeWorkout` /
+    `buildShareUrl` throw `ShareLinkError` for a workout that is out of range.
+    Both `/share.html` and `/share` paths are accepted (Cloudflare pretty URLs).
 - `src/ui/` — DOM:
   - `overlayView.ts` — the floating widget; **injects its own CSS** so it works in
     any host document; pill/coach density toggle; click-to-pause; controls.
