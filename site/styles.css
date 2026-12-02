@@ -300,3 +300,42 @@ img { display: block; max-width: 100%; }
   .ov-stroke-fill { animation: none; height: 55%; }
   .ov-stroke-cap { display: none; }
 }
+
+/* ---- share page (share.html): one shared workout, rendered by share.js ---- */
+.share-main { padding-block: clamp(2.5rem, 6vw, 4.5rem) 0; }
+.share-card {
+  max-width: 760px; margin-inline: auto;
+  padding: clamp(1.75rem, 4vw, 2.75rem);
+  border: 1px solid var(--line); border-radius: 18px; background: var(--bg-2);
+}
+.share-card .eyebrow { margin-bottom: 0.7rem; }
+.share-name, .share-error-title {
+  margin: 0; font-weight: 700; letter-spacing: -0.02em; line-height: 1.05;
+  font-size: clamp(1.9rem, 1.3rem + 2.4vw, 2.9rem); overflow-wrap: anywhere;
+}
+.share-stats { margin: 0.75rem 0 1.5rem; color: var(--fg-mut); }
+.share-total { font-family: "Saira", sans-serif; font-weight: 700; font-size: 1.25rem;
+  color: var(--fg); font-variant-numeric: tabular-nums; }
+.share-timeline { height: 14px; border-radius: 99px; background-color: var(--bg-3); }
+.share-blocks { list-style: none; margin: 1.5rem 0 0; padding: 0; border-top: 1px solid var(--line); }
+.share-block {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center;
+  gap: 0.9rem; padding: 0.6rem 0; border-bottom: 1px solid var(--line);
+}
+.share-swatch { width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
+.share-block-name { font-family: "Saira", sans-serif; font-weight: 600; color: var(--c);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.share-block-spm { font-size: 0.9rem; color: var(--fg-dim); }
+.share-block-dur { font-variant-numeric: tabular-nums; min-width: 3.5em; text-align: right; }
+.share-actions { margin-top: 1.75rem; }
+.share-copy {
+  font: 600 1rem "Saira", sans-serif; color: var(--fg); cursor: pointer;
+  background: var(--bg-3); padding: 0.7rem 1.3rem;
+  border: 1px solid var(--line-2); border-radius: 10px; min-width: 9.5rem;
+  transition: border-color 0.2s var(--ease), background 0.2s var(--ease);
+}
+.share-copy:hover { border-color: var(--fg-dim); background: color-mix(in oklch, var(--bg-3) 70%, var(--fg) 8%); }
+.share-hint { margin: 1rem 0 0; font-size: 0.92rem; color: var(--fg-dim); }
+.share-error { border-color: color-mix(in oklch, var(--allout) 45%, transparent); }
+.share-error-msg { margin: 1rem 0 0; color: var(--fg-mut); }
+.share-cta { max-width: 760px; margin-inline: auto; }

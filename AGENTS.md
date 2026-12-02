@@ -13,6 +13,7 @@ npm test               # Vitest, run once
 npm run test:watch     # Vitest, watch
 npm run typecheck      # tsc --noEmit
 npm run build          # Vite multi-page build (index.html + overlay.html)
+npm run build:site     # Rebuild the committed site/share.js (share page bundle)
 npm run harness        # Render the real overlay to .harness/overlay.html (visual dev tool)
 npm run spike:electron # Standalone Electron overlay spike (manual)
 ```
@@ -71,6 +72,11 @@ unit-tested; browser-API / Electron wrappers are thin and verified manually.
     in the packaged file:// build) when present, else `navigator.clipboard`.
   - `historyPanel.ts` — `renderHistory`: streak/week/total stat tiles, the
     13-week heatmap, and the last-3-sessions list with `onPick` to reload one.
+- `src/site/` — the static share page's logic: `sharePage.ts`
+  (`renderSharePage(doc, hash)`, decodes via `share.ts`, never throws) and
+  `main.ts` (entry). `npm run build:site` (`vite.site.config.ts`) bundles it into
+  the **committed** `site/share.js` that `site/share.html` loads; a test fails if
+  the bundle is stale. See `site/DEPLOY.md`.
 - `src/shell/` — `overlayHost.ts` (`OverlayHost` interface + `isPipSupported`),
   `pipOverlayHost.ts` (browser Document Picture-in-Picture).
 - `src/main.ts` — setup-page entry. On Start: if `window.electronAPI` → hand off to

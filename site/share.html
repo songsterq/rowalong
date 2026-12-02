@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shared workout · RowAlong</title>
+  <meta name="description" content="A rowing interval workout shared from RowAlong, the floating rowing coach for macOS." />
+
+  <meta property="og:title" content="A RowAlong workout" />
+  <meta property="og:description" content="Open the link to see the blocks, then row it in RowAlong." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="icon.png" />
+  <meta name="theme-color" content="#121214" />
+  <!-- The workout lives in the URL fragment; never index individual links. -->
+  <meta name="robots" content="noindex" />
+
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Saira:wght@500;600;700;800&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="share-page">
+  <!-- ===================================================================
+       DOWNLOAD URL: this page's hrefs carry the same DOWNLOAD-URL marker as
+       index.html (header + the band under the workout). Bump them together.
+       The workout itself is rendered by share.js (built from src/site/ with
+       `npm run build:site`; see DEPLOY.md), which reads the URL fragment.
+       =================================================================== -->
+
+  <header class="site-header" id="top">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="./" aria-label="RowAlong home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9c2.3-2.5 4.6-2.5 6.9 0s4.6 2.5 6.9 0 4.6-2.5 6.2 0M2 15c2.3-2.5 4.6-2.5 6.9 0s4.6 2.5 6.9 0 4.6-2.5 6.2 0"/></svg>
+        RowAlong
+      </a>
+      <!-- DOWNLOAD-URL -->
+      <a class="header-cta" href="https://rowalongcdn.endlessrainstudio.com/release/RowAlong-1.0.2-arm64.dmg">Download</a>
+    </div>
+  </header>
+
+  <main class="wrap share-main">
+    <div data-share-root>
+      <noscript><p class="share-hint">This page needs JavaScript to show the shared workout.</p></noscript>
+    </div>
+
+    <section class="cta share-cta">
+      <h2>Row it in RowAlong</h2>
+      <p>A floating interval coach that rides over whatever you're watching. Free, runs locally on your Mac.</p>
+      <div class="dl-group">
+        <!-- DOWNLOAD-URL -->
+        <a class="btn-dl" href="https://rowalongcdn.endlessrainstudio.com/release/RowAlong-1.0.2-arm64.dmg">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0l-4-4m4 4l4-4M5 21h14"/></svg>
+          Download for Mac
+        </a>
+        <p class="dl-meta">
+          <span>macOS</span><span class="dot" aria-hidden="true"></span>
+          <span>Apple Silicon</span><span class="dot" aria-hidden="true"></span>
+          <span>free</span>
+        </p>
+        <p class="dl-note">First launch: right-click the app and choose <b>Open</b>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <a class="wordmark" href="./">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9c2.3-2.5 4.6-2.5 6.9 0s4.6 2.5 6.9 0 4.6-2.5 6.2 0M2 15c2.3-2.5 4.6-2.5 6.9 0s4.6 2.5 6.9 0 4.6-2.5 6.2 0"/></svg>
+        RowAlong
+      </a>
+      <span>Endless Rain Studio</span>
+    </div>
+  </footer>
+
+  <script src="share.js"></script>
+</body>
+</html>
