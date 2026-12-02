@@ -30,6 +30,36 @@
   --maxw: 1180px;
   --pad: clamp(1.25rem, 5vw, 4rem);
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Text-safe accent. Same as the accent on dark; darkened on light. */
+  --accent-ink: var(--accent);
+  --screen-shadow: 0 40px 80px -40px oklch(0 0 0 / 0.8), 0 0 0 1px oklch(0 0 0 / 0.4);
+
+  color-scheme: dark;
+}
+
+/* Light theme follows the OS setting. The hero screen mockup stays dark on
+   purpose: it shows the real overlay over video, which is always dark. */
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg:      oklch(0.985 0.003 264);
+    --bg-2:    oklch(0.955 0.005 264);
+    --bg-3:    oklch(0.92 0.007 264);
+    --fg:      oklch(0.2 0.01 264);
+    --fg-mut:  oklch(0.42 0.012 264);
+    --fg-dim:  oklch(0.52 0.013 264);
+    --line:    oklch(0 0 0 / 0.10);
+    --line-2:  oklch(0 0 0 / 0.18);
+
+    /* Orange text on near-white needs to be darker to stay legible. */
+    --accent-ink: oklch(0.56 0.17 48);
+    --screen-shadow: 0 30px 60px -30px oklch(0.2 0.02 264 / 0.45), 0 0 0 1px oklch(0 0 0 / 0.08);
+
+    color-scheme: light;
+  }
+  .ramp-rule { opacity: 1; }
+  /* Ramp-colored numbers: darken the green/amber so they read on white. */
+  .spec-num { color: color-mix(in oklch, var(--c, var(--fg-dim)) 62%, black); }
 }
 
 * { box-sizing: border-box; }
@@ -97,6 +127,7 @@ img { display: block; max-width: 100%; }
 }
 .wordmark svg { width: 22px; height: 22px; fill: none; stroke: var(--accent);
   stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.site-header .wordmark svg, .site-footer .wordmark svg { stroke: var(--accent-ink); }
 .header-cta {
   font-family: "Saira", sans-serif; font-weight: 600; font-size: 0.92rem;
   text-decoration: none; color: var(--fg);
@@ -123,7 +154,7 @@ img { display: block; max-width: 100%; }
   line-height: 1;
   letter-spacing: -0.025em;
 }
-.hero h1 .accent { color: var(--accent); }
+.hero h1 .accent { color: var(--accent-ink); }
 .hero-lede {
   margin: 0 0 2rem; max-width: 30ch;
   font-size: clamp(1.1rem, 1rem + 0.5vw, 1.3rem);
@@ -156,7 +187,7 @@ img { display: block; max-width: 100%; }
   position: relative; aspect-ratio: 16 / 10; width: 100%;
   border-radius: 16px; overflow: hidden;
   border: 1px solid var(--line);
-  box-shadow: 0 40px 80px -40px oklch(0 0 0 / 0.8), 0 0 0 1px oklch(0 0 0 / 0.4);
+  box-shadow: var(--screen-shadow);
 }
 .screen-video { position: absolute; inset: 0; width: 100%; height: 100%;
   object-fit: cover; filter: brightness(0.62) saturate(1.05); }
@@ -258,7 +289,7 @@ img { display: block; max-width: 100%; }
 .step { position: relative; padding-top: 1.25rem; border-top: 2px solid var(--line-2); }
 .step .k {
   font-family: "Saira", sans-serif; font-weight: 700; font-size: 0.8rem;
-  letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent);
+  letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent-ink);
 }
 .step h3 { margin: 0.5rem 0 0.4rem; font-weight: 600; font-size: 1.2rem; letter-spacing: -0.01em; }
 .step p { margin: 0; color: var(--fg-mut); font-size: 0.97rem; }
