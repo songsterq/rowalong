@@ -12,6 +12,18 @@
   <meta property="og:image" content="icon.png" />
   <meta name="theme-color" content="#121214" />
 
+  <!-- Theme: runs before CSS paints so there's no flash. Stored choice wins,
+       else follow the OS. The toggle in the header writes "rowalong-theme". -->
+  <script>
+    (function () {
+      var stored = null;
+      try { stored = localStorage.getItem('rowalong-theme'); } catch (e) {}
+      var theme = stored === 'light' || stored === 'dark' ? stored
+        : (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+
   <link rel="icon" type="image/png" href="icon.png" />
   <link rel="apple-touch-icon" href="icon.png" />
 
@@ -37,8 +49,14 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9c2.3-2.5 4.6-2.5 6.9 0s4.6 2.5 6.9 0 4.6-2.5 6.2 0M2 15c2.3-2.5 4.6-2.5 6.9 0s4.6 2.5 6.9 0 4.6-2.5 6.2 0"/></svg>
         RowAlong
       </a>
-      <!-- DOWNLOAD-URL -->
-      <a class="header-cta" href="https://rowalongcdn.endlessrainstudio.com/release/RowAlong-1.0.2-arm64.dmg">Download</a>
+      <div class="header-actions">
+        <button class="theme-toggle" type="button" aria-label="Switch to light theme">
+          <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+        <!-- DOWNLOAD-URL -->
+        <a class="header-cta" href="https://rowalongcdn.endlessrainstudio.com/release/RowAlong-1.0.2-arm64.dmg">Download</a>
+      </div>
     </div>
   </header>
 
@@ -208,6 +226,29 @@
     const onScroll = () => header.setAttribute('data-scrolled', String(window.scrollY > 8));
     onScroll();
     addEventListener('scroll', onScroll, { passive: true });
+
+    // Light / dark switcher. Clicking pins a choice; until then, track the OS.
+    const root = document.documentElement;
+    const toggle = document.querySelector('.theme-toggle');
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    const applyTheme = (theme) => {
+      root.setAttribute('data-theme', theme);
+      const next = theme === 'light' ? 'dark' : 'light';
+      toggle.setAttribute('aria-label', 'Switch to ' + next + ' theme');
+      toggle.title = 'Switch to ' + next + ' theme';
+      themeMeta.setAttribute('content', theme === 'light' ? '#f9fafc' : '#121214');
+    };
+    applyTheme(root.getAttribute('data-theme') || 'dark');
+    toggle.addEventListener('click', () => {
+      const theme = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      try { localStorage.setItem('rowalong-theme', theme); } catch (e) {}
+      applyTheme(theme);
+    });
+    matchMedia('(prefers-color-scheme: light)').addEventListener('change', (e) => {
+      let stored = null;
+      try { stored = localStorage.getItem('rowalong-theme'); } catch (err) {}
+      if (!stored) applyTheme(e.matches ? 'light' : 'dark');
+    });
   </script>
 </body>
 </html>
